@@ -3,9 +3,9 @@ name = "jwpub_deobfuscator"
 version = "0.1.0"
 edition = "2021"
 
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
-
 [dependencies]
 flate2 = "1.0.28"
 aes = "0.8.3"
 cbc = { version = "0.1.2", features = ["std"] }
+ring = "0.17.7"
+rusqlite = { version = "0.30.0", features = ["blob"] }
