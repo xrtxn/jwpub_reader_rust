@@ -3,6 +3,7 @@ use aes::cipher::{block_padding::Pkcs7, BlockDecryptMut, KeyIvInit};
 use aes::Aes128;
 use cbc::Decryptor;
 use std::io::Read;
+use digest::Digest;
 
 type Aes128CbcDec = cbc::Decryptor<Aes128>;
 
@@ -11,8 +12,7 @@ pub fn new(str: String) -> Decryptor<Aes128> {
     let mut secret_key = [0u8; 16];
     let mut initialization_vector = [0u8; 16];
 
-    //todo replace ring with something lighter
-    let digest = ring::digest::digest(&ring::digest::SHA256, str.as_bytes());
+    let digest = sha2::Sha256::digest(str.as_bytes());
 
     let secret_bytes: Vec<u8> = Vec::from([
         17, 203, 181, 88, 126, 50, 132, 109, 76, 38, 121, 12, 99, 61, 162, 137, 246, 111, 229, 132,
@@ -20,10 +20,10 @@ pub fn new(str: String) -> Decryptor<Aes128> {
     ])
     .into();
 
-    for i in 0..digest.as_ref().len() / 2 {
-        secret_key[i] = secret_bytes[i] ^ digest.as_ref()[i];
-        initialization_vector[i] = secret_bytes[digest.as_ref().len() / 2 + i]
-            ^ digest.as_ref()[digest.as_ref().len() / 2 + i];
+    for i in 0..digest.to_vec().len() / 2 {
+        secret_key[i] = secret_bytes[i] ^ digest.to_vec()[i];
+        initialization_vector[i] = secret_bytes[digest.to_vec().len() / 2 + i]
+            ^ digest.to_vec()[digest.to_vec().len() / 2 + i];
     }
 
     let secret_key = GenericArray::clone_from_slice(&secret_key[0..16]);

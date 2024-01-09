@@ -7,8 +7,6 @@ mod read_from_db;
 const DB_PATH: &str = "src/assets/nwt_H.db";
 
 fn main() {
-    // jwpub_unpack::unzip_jwpub();
-
     let pubdata = get_pubdata(DB_PATH.to_string());
     #[cfg(debug_assertions)]
     assert_eq!("89_nwt_2017", &pubdata);
@@ -18,7 +16,10 @@ fn main() {
         let pubdata = get_pubdata(DB_PATH.to_string());
 
         let deobfuscator = deobfuscator::new(pubdata);
-        let res = String::from_utf8(deobfuscator::deobfuscate_bytes(deobfuscator, &verse.content));
+        let res = String::from_utf8(deobfuscator::deobfuscate_bytes(
+            deobfuscator,
+            &verse.content,
+        ));
         println!("{}", res.unwrap());
     }
 }
@@ -54,7 +55,6 @@ mod tests {
         let deobfuscator = deobfuscator::new(pubdata);
         let res = String::from_utf8(deobfuscator::deobfuscate_bytes(
             deobfuscator,
-            // todo ?
             &encrypted_data_bytes,
         ))
         .unwrap();
