@@ -1,0 +1,5 @@
+edition = "2018"
+
+reorder_imports = false
+brace_style = "PreferSameLine"
+format_code_in_doc_comments = true

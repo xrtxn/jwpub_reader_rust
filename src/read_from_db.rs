@@ -1,4 +1,5 @@
-use rusqlite::{Connection};
+use rusqlite::Connection;
+use std::ops::Range;
 
 ///Needed for deobfuscating publication
 pub struct PublicationInfo {
@@ -7,9 +8,13 @@ pub struct PublicationInfo {
     pub publication_year: u16,
 }
 
+pub struct BibleVerse {
+    pub content: Vec<u8>,
+}
+
 //meh code
 pub fn get_publication_data(db_path: String) -> PublicationInfo {
-    let mut conn = Connection::open(db_path).unwrap();
+    let conn = Connection::open(db_path).unwrap();
 
     let mut stmt = conn
         .prepare(
@@ -26,4 +31,32 @@ pub fn get_publication_data(db_path: String) -> PublicationInfo {
         })
         .unwrap();
     publication_info.next().unwrap().unwrap()
+}
+
+pub fn get_bible_verses(db_path: String, id: Range<u16>) -> Vec<BibleVerse> {
+    let conn = Connection::open(db_path).unwrap();
+    let mut stmt = conn
+        .prepare("SELECT Content FROM BibleVerse WHERE BibleVerseId BETWEEN ?1 AND ?2;")
+        .unwrap();
+    let rows = stmt
+        .query_map([id.start, id.end], |row| {
+            Ok(BibleVerse {
+                content: row.get(0).unwrap(),
+            })
+        })
+        .unwrap();
+    let mut bible_verses: Vec<BibleVerse> = Vec::new();
+    for row in rows {
+        bible_verses.push(row.unwrap());
+    }
+    bible_verses
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn it_works() {
+        let result = 2 + 2;
+        assert_eq!(result, 4);
+    }
 }

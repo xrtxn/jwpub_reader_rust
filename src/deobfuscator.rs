@@ -11,6 +11,7 @@ pub fn new(str: String) -> Decryptor<Aes128> {
     let mut secret_key = [0u8; 16];
     let mut initialization_vector = [0u8; 16];
 
+    //todo replace ring with something lighter
     let digest = ring::digest::digest(&ring::digest::SHA256, str.as_bytes());
 
     let secret_bytes: Vec<u8> = Vec::from([
@@ -32,9 +33,9 @@ pub fn new(str: String) -> Decryptor<Aes128> {
     decryptor
 }
 
-pub fn deobfuscate_bytes(decryptor: Decryptor<Aes128>, encrypted_bytes: Vec<u8>) -> Vec<u8> {
+pub fn deobfuscate_bytes(decryptor: Decryptor<Aes128>, encrypted_bytes: &Vec<u8>) -> Vec<u8> {
     let res = decryptor
-        .decrypt_padded_vec_mut::<Pkcs7>(&encrypted_bytes)
+        .decrypt_padded_vec_mut::<Pkcs7>(encrypted_bytes)
         .unwrap();
 
     let mut flate2 = flate2::read::ZlibDecoder::new(&res[..]);
@@ -42,4 +43,13 @@ pub fn deobfuscate_bytes(decryptor: Decryptor<Aes128>, encrypted_bytes: Vec<u8>)
     flate2.read_to_end(&mut buffer).unwrap();
 
     return buffer;
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn it_works() {
+        let result = 2 + 2;
+        assert_eq!(result, 4);
+    }
 }
