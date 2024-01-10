@@ -2,10 +2,16 @@ use rusqlite::Connection;
 use std::ops::Range;
 
 ///Needed for deobfuscating publication
-pub struct PublicationInfo {
+pub struct BibleKey {
     pub meps_language_index: u16,
     pub root_symbol: String,
     pub publication_year: u16,
+}
+pub struct MagazineKey {
+    pub meps_language_index: u16,
+    pub root_symbol: String,
+    pub publication_year: u16,
+    pub issue_tag_number: String,
 }
 
 pub struct BibleVerse {
@@ -13,7 +19,8 @@ pub struct BibleVerse {
 }
 
 //meh code
-pub fn get_publication_data(db_path: String) -> PublicationInfo {
+/// returns String key to unlock the publication
+pub fn get_bible_key(db_path: String) -> String {
     let conn = Connection::open(db_path).unwrap();
 
     let mut stmt = conn
@@ -23,14 +30,45 @@ pub fn get_publication_data(db_path: String) -> PublicationInfo {
         .unwrap();
     let mut publication_info = stmt
         .query_map([], |row| {
-            Ok(PublicationInfo {
+            Ok(BibleKey {
                 meps_language_index: row.get(0).unwrap(),
                 root_symbol: row.get(1).unwrap(),
                 publication_year: row.get(2).unwrap(),
             })
         })
         .unwrap();
-    publication_info.next().unwrap().unwrap()
+    let publication_info = publication_info.next().unwrap().unwrap();
+    let publication_info: String = format!(
+        "{}_{}_{}",
+        publication_info.meps_language_index, publication_info.root_symbol, publication_info.publication_year
+    );
+    publication_info
+}
+
+pub fn get_magazine_key(db_path: String) -> String {
+    let conn = Connection::open(db_path).unwrap();
+
+    let mut stmt = conn
+        .prepare(
+            "SELECT MepsLanguageIndex, RootSymbol, Year, IssueTagNumber FROM Publication WHERE PublicationId = 1",
+        )
+        .unwrap();
+    let mut publication_info = stmt
+        .query_map([], |row| {
+            Ok(MagazineKey {
+                meps_language_index: row.get(0).unwrap(),
+                root_symbol: row.get(1).unwrap(),
+                publication_year: row.get(2).unwrap(),
+                issue_tag_number: row.get(3).unwrap(),
+            })
+        })
+        .unwrap();
+    let publication_info = publication_info.next().unwrap().unwrap();
+    let publication_info: String = format!(
+        "{}_{}_{}_{}",
+        publication_info.meps_language_index, publication_info.root_symbol, publication_info.publication_year, publication_info.issue_tag_number
+    );
+    publication_info
 }
 
 pub fn get_bible_verses(db_path: String, id: Range<u16>) -> Vec<BibleVerse> {
