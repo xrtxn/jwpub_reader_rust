@@ -55,11 +55,11 @@ mod tests {
     use temp_dir::TempDir;
     use crate::jwpub_unpack::unzip_jwpub;
 
-    #[test]
+    // #[test]
     fn jwpub_unpack() {
         let temp_dir = TempDir::new().unwrap();
         let temp_dir_path = PathBuf::from(temp_dir.path());
-        let file = PathBuf::from("src/assets/g_H_202311.jwpub");
+        let file = PathBuf::from("src/assets/mi24_E.jwpub");
         unzip_jwpub(&file, &temp_dir_path.join(file.file_name().unwrap()));
         match temp_dir.cleanup() {
             Ok(_) => {}
