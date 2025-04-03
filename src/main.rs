@@ -1,12 +1,7 @@
 #[cfg(feature = "reader")]
-use crate::read_from_db::{get_bible_verses};
-
 mod jwpub_unpack;
-mod lib;
 #[cfg(feature = "reader")]
 mod read_from_db;
-
-// const DB_PATH: &str = "src/assets/nwt_H.db";
 
 fn main() {
     let subscriber = tracing_subscriber::FmtSubscriber::new();
@@ -16,12 +11,13 @@ fn main() {
 #[cfg(feature = "reader")]
 #[cfg(test)]
 mod tests {
+    use jwpub_deobfuscator::Deobfuscator;
     use test_log::test;
 
+    use crate::read_from_db::{get_book_key, get_magazine_key, BibleVerse};
     use rusqlite::Connection;
-    use tracing::{debug};
-    use crate::{lib};
-    use crate::read_from_db::{get_magazine_key, get_book_key, BibleVerse};
+    use tracing::debug;
+
     #[test]
     fn bible_deobfuscate() {
         let path = "src/assets/nwt_H.db";
@@ -38,7 +34,7 @@ mod tests {
         ]);
 
         // let deobfuscator = deobfuscator::new(pubdata);
-        let deobfuscator = lib::Deobfuscator::new(pubdata);
+        let deobfuscator = Deobfuscator::new(pubdata);
 
         let res = String::from_utf8(deobfuscator.deobfuscate_bytes(&encrypted_data_bytes)).unwrap();
         assert_eq!(
@@ -47,12 +43,13 @@ mod tests {
             res.as_bytes()
         );
     }
+
     #[test]
     fn magazine_deobfuscate() {
         let pubdata = get_magazine_key("src/assets/g_E_202311.db");
         assert_eq!(pubdata.as_bytes(), "0_g23_2023_20231100".as_bytes());
 
-        let deobfuscator = lib::Deobfuscator::new(pubdata);
+        let deobfuscator = Deobfuscator::new(pubdata);
 
         let conn = Connection::open("src/assets/g_E_202311.db").unwrap();
         let mut stmt = conn
@@ -77,13 +74,14 @@ mod tests {
 
         debug!("{}", res);
     }
+
     #[test]
     fn book_deobfuscate() {
         let path = "src/assets/es24_E.db";
         let pubdata = get_book_key(&path);
         // assert_eq!(pubdata.as_bytes(), "0_es24_2023".as_bytes());
 
-        let deobfuscator = lib::Deobfuscator::new(pubdata);
+        let deobfuscator = Deobfuscator::new(pubdata);
 
         let conn = Connection::open(&path).unwrap();
         let mut stmt = conn
@@ -106,13 +104,9 @@ mod tests {
         )
         .unwrap();
 
-        let res2 = String::from_utf8(
-            deobfuscator.deobfuscate_bytes(&bible_verses.get(0).unwrap().content),
-        )
-            .unwrap();
-
         debug!("{}", res);
     }
+
     #[test]
     fn bible_verses_test() {
         let path = "src/assets/nwt_H.db";
@@ -120,11 +114,11 @@ mod tests {
         #[cfg(debug_assertions)]
         assert_eq!("89_nwt_2017", &pubdata);
 
-        let bible_verses = crate::get_bible_verses(path, 13762..13764);
+        let bible_verses = crate::read_from_db::get_bible_verses(path, 13762..13764);
         for verse in bible_verses {
             let pubdata = get_book_key(path);
 
-            let deobfuscator = lib::Deobfuscator::new(pubdata);
+            let deobfuscator = Deobfuscator::new(pubdata);
             let res = String::from_utf8(deobfuscator.deobfuscate_bytes(&verse.content));
             debug!("{}", res.unwrap());
         }

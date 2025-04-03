@@ -13,6 +13,7 @@ type Aes128CbcDec = cbc::Decryptor<Aes128>;
 pub struct Deobfuscator {
     decryptor: Decryptor<Aes128>,
 }
+
 impl Deobfuscator {
     pub fn new(str: String) -> Self {
         let mut secret_key = [0u8; 16];
@@ -40,7 +41,9 @@ impl Deobfuscator {
 
     pub fn deobfuscate_bytes(&self, encrypted_bytes: &[u8]) -> Vec<u8> {
         //todo EXPENSIVE!
-        let res = self.decryptor.clone()
+        let res = self
+            .decryptor
+            .clone()
             .decrypt_padded_vec_mut::<Pkcs7>(encrypted_bytes)
             .unwrap();
 
@@ -51,5 +54,3 @@ impl Deobfuscator {
         buffer
     }
 }
-
-fn main() {}
